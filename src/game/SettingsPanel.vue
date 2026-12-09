@@ -15,6 +15,7 @@ import {
   maxMinesFor
 } from '../game/constants'
 import { formatSeconds, formatRatio, formatPercent, winRate } from '../game/format'
+import { THEME_OPTIONS } from '../game/theme'
 
 const props = defineProps({
   settings: { type: Object, required: true },
@@ -122,6 +123,29 @@ function usePreset() {
           <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
       </button>
+    </div>
+
+    <div class="group">
+      <div class="group-title">外观</div>
+      <div class="row theme-row">
+        <div class="row-text">
+          <span class="row-title">主题</span>
+          <span class="row-desc">深色模式夜间更护眼；跟随系统会随操作系统的深浅色自动切换。</span>
+        </div>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="主题">
+        <button
+          v-for="opt in THEME_OPTIONS"
+          :key="opt.key"
+          class="seg-btn"
+          :class="{ active: settings.theme === opt.key }"
+          role="radio"
+          :aria-checked="settings.theme === opt.key"
+          @click="emit('update', { theme: opt.key })"
+        >
+          {{ opt.name }}
+        </button>
+      </div>
     </div>
 
     <div class="group">
@@ -421,6 +445,44 @@ h3 {
 
 .switch.on .knob {
   transform: translateX(18px);
+}
+
+/* ---------- 主题分段控件 ---------- */
+.theme-row {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.seg-btn {
+  flex: 1;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.seg-btn:hover:not(.active) {
+  color: var(--text);
+}
+
+.seg-btn.active {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 /* ---------- 自定义难度表单 ---------- */

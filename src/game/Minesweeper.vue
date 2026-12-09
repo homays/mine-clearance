@@ -33,11 +33,36 @@ import {
   normalizeCustom
 } from './storage'
 import { applyResult } from './format'
+import { applyTheme, resolveTheme, onSystemThemeChange } from './theme'
 
 const stageRef = ref(null)
 
 const settings = reactive(loadSettings())
 const stats = reactive(loadStats())
+
+/* ---------------- 主题（深色 / 浅色 / 跟随系统） ---------------- */
+
+/** 当前实际生效的主题（auto 已解析成 light/dark） */
+const effectiveTheme = ref(resolveTheme(settings.theme))
+
+/** 顶栏快捷按钮：显示"点了之后会变成什么" */
+const themeToggleIcon = computed(() => (effectiveTheme.value === 'dark' ? 'sun' : 'moon'))
+const themeToggleTitle = computed(() =>
+  effectiveTheme.value === 'dark' ? '切换到浅色模式' : '切换到深色模式'
+)
+
+function syncTheme() {
+  effectiveTheme.value = applyTheme(settings.theme)
+}
+
+/** 顶栏一键切换：在浅色与深色之间直接翻转，同时把设置改成固定值 */
+function toggleTheme() {
+  const next = effectiveTheme.value === 'dark' ? 'light' : 'dark'
+  settings.theme = next
+  saveSettings({ ...settings })
+  syncTheme()
+  pushToast(next === 'dark' ? '已切换到深色模式' : '已切换到浅色模式', 1600)
+}
 
 const engine = ref(new GameEngine())
 const version = ref(0)
@@ -61,6 +86,8 @@ let hintTimer = null
 let tipTimer = null
 /** 失焦复查定时器 */
 let blurTimer = null
+/** 系统主题变化监听器的取消函数 */
+let offSystemTheme = null
 let resizeObserver = null
 
 /** 强制刷新视图（引擎是普通对象，Vue 无法感知内部数组变化） */
@@ -591,6 +618,13 @@ function onBeforeUnload() {
 }
 
 onMounted(() => {
+  // 主题必须在首帧前应用，否则会闪一下默认配色
+  syncTheme()
+  offSystemTheme = onSystemThemeChange(() => {
+    // 只有"跟随系统"时才响应系统切换
+    if (settings.theme === 'auto') syncTheme()
+  })
+
   const restored = restoreSession()
   if (!restored) {
     newGame()
@@ -633,7 +667,13 @@ onBeforeUnmount(() => {
   if (hintTimer) clearTimeout(hintTimer)
   if (tipTimer) clearTimeout(tipTimer)
   if (blurTimer) clearTimeout(blurTimer)
+  if (offSystemTheme) offSystemTheme()
 })
+
+watch(
+  () => settings.theme,
+  () => syncTheme()
+)
 
 watch(
   () => settings.level,
@@ -686,6 +726,30 @@ watch(
         <span class="mode-chip" :class="{ on: settings.noGuess }" :title="settings.noGuess ? '无猜模式：本盘可纯逻辑通关' : '标准模式：随机布雷，可能出现必猜'">
           {{ settings.noGuess ? '无猜' : '标准' }}
         </span>
+        <button class="icon-btn" :title="themeToggleTitle" @click="toggleTheme">
+          <!-- 深色时显示太阳（点击切浅色），浅色时显示月亮（点击切深色） -->
+          <svg v-if="themeToggleIcon === 'sun'" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2" />
+              <path d="M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" />
+            </g>
+          </svg>
+          <!--
+            月亮：外弧 r=9、内弧 r=7，全部落点都在 24×24 的 viewBox 内。
+            之前自写的路径超出 viewBox，被 SVG 默认裁剪，图标显示不全。
+          -->
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
         <button class="icon-btn" title="设置" @click="showSettings = !showSettings">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8" />

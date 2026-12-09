@@ -113,7 +113,9 @@ export function defaultSettings() {
     /** NF 禁旗模式：右键失效，只比左键 */
     noFlag: false,
     /** 自定义难度参数 */
-    custom: { ...CUSTOM_DEFAULT }
+    custom: { ...CUSTOM_DEFAULT },
+    /** 主题：auto 跟随系统 / light 浅色 / dark 深色 */
+    theme: 'auto'
   }
 }
 
@@ -144,7 +146,8 @@ export function loadSettings() {
     showFormula: bool(raw.showFormula, def.showFormula),
     useQuestion: bool(raw.useQuestion, def.useQuestion),
     noFlag: bool(raw.noFlag, def.noFlag),
-    custom: normalizeCustom(raw.custom)
+    custom: normalizeCustom(raw.custom),
+    theme: raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'auto' ? raw.theme : def.theme
   }
 }
 

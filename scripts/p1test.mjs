@@ -7,6 +7,7 @@ import { neighborsOf } from '../src/game/board.js'
 import { findDeduction } from '../src/game/solver.js'
 import { CELL, maxMinesFor, CUSTOM_LIMIT, statKey } from '../src/game/constants.js'
 import { normalizeCustom, defaultSettings } from '../src/game/storage.js'
+import { resolveTheme, applyTheme, THEME_OPTIONS } from '../src/game/theme.js'
 import { applyResult, isRankable } from '../src/game/format.js'
 import { emptyStat } from '../src/game/storage.js'
 
@@ -309,6 +310,25 @@ console.log('\n[序列化]')
   check('恢复后 noFlag 保留', r.noFlag === false)
   check('恢复后 hinted 与快照一致', r.hinted === snap.hinted, `r=${r.hinted} snap=${snap.hinted}`)
   check('恢复后盘面尺寸一致', r.cols === 12 && r.rows === 10 && r.mines === 20)
+}
+
+/* ================= 主题（暗黑 / 光亮） ================= */
+console.log('\n[主题]')
+{
+  check('主题选项含三档', THEME_OPTIONS.length === 3)
+  check(
+    '主题选项键值正确',
+    THEME_OPTIONS.map((o) => o.key).join(',') === 'auto,light,dark'
+  )
+  check('显式光亮解析为 light', resolveTheme('light') === 'light')
+  check('显式暗黑解析为 dark', resolveTheme('dark') === 'dark')
+  // Node 环境无 matchMedia，systemPrefersDark 返回 false → auto 解析为 light
+  check('auto 无系统偏好时回退 light', resolveTheme('auto') === 'light')
+  check('非法值回退（fallback 到 auto 逻辑）', resolveTheme(undefined) === 'light')
+  check('applyTheme 无 DOM 时返回解析值', applyTheme('dark') === 'dark')
+
+  // 设置持久化：主题字段默认与校验
+  check('默认主题为 auto', defaultSettings().theme === 'auto')
 }
 
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)

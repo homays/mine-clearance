@@ -258,13 +258,13 @@ function onAuxClick(e) {
   background: rgba(217, 58, 58, 0.3);
 }
 
-@media (prefers-color-scheme: dark) {
-  .hint-safe::after {
-    background: rgba(87, 201, 138, 0.4);
-  }
-  .hint-mine::after {
-    background: rgba(239, 83, 80, 0.42);
-  }
+/* 深色下提高提示底色的不透明度，保证在深色格子上看得清 */
+:root[data-theme='dark'] .hint-safe::after {
+  background: rgba(87, 201, 138, 0.4);
+}
+
+:root[data-theme='dark'] .hint-mine::after {
+  background: rgba(239, 83, 80, 0.42);
 }
 
 @keyframes hint-pulse {
