@@ -1,0 +1,18 @@
+{
+  "main": "index.html",
+  "logo": "logo.png",
+  "development": {
+    "main": "http://localhost:5173"
+  },
+  "pluginSetting": {
+    "single": true,
+    "height": 600
+  },
+  "features": [
+    {
+      "code": "minesweeper",
+      "explain": "扫雷：经典三档难度，默认无猜盘面",
+      "cmds": ["扫雷", "minesweeper", "扫雷游戏", "saolei"]
+    }
+  ]
+}

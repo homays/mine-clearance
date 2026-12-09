@@ -1,0 +1,21 @@
+{
+  "name": "utools-minesweeper",
+  "private": true,
+  "version": "1.1.0",
+  "description": "uTools 扫雷插件：经典三档难度，默认无猜盘面",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node scripts/selftest.mjs && node scripts/wintest.mjs && node scripts/p1test.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.43"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.9",
+    "utools-api-types": "^8.0.0",
+    "vite": "^8.3.3"
+  }
+}
